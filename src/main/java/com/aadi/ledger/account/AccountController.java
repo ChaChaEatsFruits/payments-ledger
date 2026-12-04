@@ -1,8 +1,6 @@
 package com.aadi.ledger.account;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 
@@ -14,15 +12,26 @@ import java.util.List;
 
 
 public class AccountController {
-    @GetMapping("")
-    public List<Account> getAccounts(){
-        return List.of(new Account(42L,"Aadi",new BigDecimal("1000.00")),
-                new Account(43L,"Abhi",new BigDecimal("1000.00")));
+    private final AccountService accountService;
+
+    public AccountController(AccountService accountService){
+        this.accountService=accountService;
     }
 
+    @GetMapping
+    public List<Account> getAccounts(){
+        return accountService.listAccounts();
+    }
 
     @GetMapping("/{id}")
     public Account getAccount(@PathVariable Long id){
-        return new Account(id,"Aadi",new BigDecimal("1000.00"));
+        return accountService.getAccount(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Account createAccount(@RequestBody CreateAccountRequest request){
+
+        return accountService.createAccount(request.ownerName(), request.initialBalance());
     }
 }

@@ -1,12 +1,24 @@
 package com.aadi.ledger.account;
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
+import jakarta.persistence.*;
+@Entity
 public class Account {
-    private final Long id;
-    private final String ownerName;
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String ownerName;
+
+    @Column(nullable=false,precision=19,scale=2)
     private BigDecimal balance;
 
-    public Account(Long id,String ownerName,BigDecimal balance){
-        this.id=id;
+    protected Account(){
+
+    }
+    public Account(String ownerName,BigDecimal balance){
         this.ownerName=ownerName;
         this.balance=balance;
     }
