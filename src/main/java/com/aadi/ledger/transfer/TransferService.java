@@ -24,6 +24,9 @@ public class TransferService {
     //atomicity
     @Transactional
     public Transfer transfer(Long fromAccountId, Long toAccountId, BigDecimal amount){
+        if (fromAccountId.equals(toAccountId)){
+            throw new SameAccountTransferException();
+        }
         Account fromAccount=accountService.getAccount(fromAccountId);
         Account toAccount=accountService.getAccount(toAccountId);
 

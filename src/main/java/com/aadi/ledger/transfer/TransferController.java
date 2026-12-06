@@ -1,4 +1,5 @@
 package com.aadi.ledger.transfer;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +13,7 @@ public class TransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Transfer createTransfer(@RequestBody TransferRequest request) {
+    public Transfer createTransfer(@Valid @RequestBody TransferRequest request) {
         return transferService.transfer(request.fromAccountId(), request.toAccountId(), request.amount());
     }
 }

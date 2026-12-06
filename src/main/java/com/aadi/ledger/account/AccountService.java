@@ -1,7 +1,7 @@
 package com.aadi.ledger.account;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,6 +24,7 @@ public class AccountService {
     }
 
     public Account getAccount(Long id){
-        return accountRepository.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Account " + id + " not found"));
+        return accountRepository.findById(id)
+                .orElseThrow(()->new AccountNotFoundException(id));
     }
 }

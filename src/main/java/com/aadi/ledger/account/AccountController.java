@@ -1,4 +1,5 @@
 package com.aadi.ledger.account;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,7 @@ public class AccountController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Account createAccount(@RequestBody CreateAccountRequest request){
+    public Account createAccount(@Valid @RequestBody CreateAccountRequest request){
 
         return accountService.createAccount(request.ownerName(), request.initialBalance());
     }
