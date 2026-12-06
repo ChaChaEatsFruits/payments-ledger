@@ -2,7 +2,7 @@ package com.aadi.ledger.account;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
-import jakarta.persistence.*;
+
 @Entity
 public class Account {
     @Id
@@ -26,4 +26,17 @@ public class Account {
     public Long getId(){ return id; }
     public String getOwnerName(){ return ownerName; }
     public BigDecimal getBalance(){ return balance; }
+
+    public void debit(BigDecimal amount){
+        if (balance.compareTo(amount)<0){
+            throw new InsufficientFundsException(id,balance,amount);
+        }
+        else{
+            balance=balance.subtract(amount);
+        }
+    }
+
+    public void credit(BigDecimal amount){
+        balance=balance.add(amount);
+    }
 }
