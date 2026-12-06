@@ -27,4 +27,9 @@ public class AccountService {
         return accountRepository.findById(id)
                 .orElseThrow(()->new AccountNotFoundException(id));
     }
+
+    public Account getAccountForUpdate(Long id){
+        return accountRepository.findByIdForUpdate(id)
+                .orElseThrow(()-> new AccountNotFoundException(id));
+    }
 }

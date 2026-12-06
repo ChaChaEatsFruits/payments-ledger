@@ -41,8 +41,17 @@ public class TransferService {
         if (fromAccountId.equals(toAccountId)){
             throw new SameAccountTransferException();
         }
-        Account fromAccount=accountService.getAccount(fromAccountId);
-        Account toAccount=accountService.getAccount(toAccountId);
+        Account fromAccount;
+        Account toAccount;
+        if (fromAccountId<toAccountId){
+            fromAccount=accountService.getAccountForUpdate(fromAccountId);
+            toAccount=accountService.getAccountForUpdate(toAccountId);
+        }
+        else {
+            toAccount=accountService.getAccountForUpdate(toAccountId);
+            fromAccount=accountService.getAccountForUpdate(fromAccountId);
+        }
+
 
         fromAccount.debit(amount);
         toAccount.credit(amount);
