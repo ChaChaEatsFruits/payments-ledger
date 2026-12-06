@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 public class TransferService {
@@ -23,7 +24,20 @@ public class TransferService {
 
     //atomicity
     @Transactional
-    public Transfer transfer(Long fromAccountId, Long toAccountId, BigDecimal amount){
+    public Transfer transfer(String idempotencyKey,Long fromAccountId, Long toAccountId, BigDecimal amount){
+        Optional<Transfer> existing=transferRepository.findByIdempotencyKey(idempotencyKey);
+        if (existing.isPresent()){
+            Transfer prev=existing.get();
+            if (prev.getFromAccountId().equals(fromAccountId) && prev.getToAccountId().equals(toAccountId)
+                    && prev.getAmount().compareTo(amount)==0){
+                return prev;
+            }
+            else {
+                throw new IdempotencyKeyReusedException(idempotencyKey);
+            }
+        }
+
+
         if (fromAccountId.equals(toAccountId)){
             throw new SameAccountTransferException();
         }
@@ -32,7 +46,7 @@ public class TransferService {
 
         fromAccount.debit(amount);
         toAccount.credit(amount);
-        Transfer transferEntry= transferRepository.save(new Transfer(fromAccountId,toAccountId,amount));
+        Transfer transferEntry= transferRepository.save(new Transfer(idempotencyKey,fromAccountId,toAccountId,amount));
 
         LedgerEntry debit=new LedgerEntry(transferEntry.getId(), fromAccountId,amount.negate());
         LedgerEntry credit=new LedgerEntry(transferEntry.getId(),toAccountId,amount);

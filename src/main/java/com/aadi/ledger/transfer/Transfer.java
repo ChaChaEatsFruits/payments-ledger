@@ -10,6 +10,9 @@ public class Transfer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false,unique = true,length=100)
+    private String idempotencyKey;
+
     @Column(nullable = false)
     private Long fromAccountId;
 
@@ -26,7 +29,8 @@ public class Transfer {
 
     }
 
-    public Transfer(Long fromAccountId,Long toAccountId,BigDecimal amount){
+    public Transfer(String idempotencyKey,Long fromAccountId,Long toAccountId,BigDecimal amount){
+        this.idempotencyKey=idempotencyKey;
         this.fromAccountId=fromAccountId;
         this.toAccountId=toAccountId;
         this.amount=amount;
@@ -51,5 +55,9 @@ public class Transfer {
 
     public Long getToAccountId() {
         return toAccountId;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
     }
 }

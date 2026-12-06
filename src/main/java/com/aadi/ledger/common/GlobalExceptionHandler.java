@@ -1,7 +1,9 @@
 package com.aadi.ledger.common;
 import com.aadi.ledger.account.AccountNotFoundException;
 import com.aadi.ledger.account.InsufficientFundsException;
+import com.aadi.ledger.transfer.IdempotencyKeyReusedException;
 import com.aadi.ledger.transfer.SameAccountTransferException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -40,6 +42,22 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleSameAccountTransfer(SameAccountTransferException ex){
         return ProblemDetail.
                 forStatusAndDetail(HttpStatus.BAD_REQUEST,ex.getMessage());
+    }
+
+    @ExceptionHandler(IdempotencyKeyReusedException.class)
+    public ProblemDetail handleSameIdempotencyKey(IdempotencyKeyReusedException ex){
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,ex.getMessage());
+    }
+
+    // Two requests with the same new key raced: the UNIQUE constraint let one INSERT win.
+    // The loser's transaction (debit and credit included) is already rolled back, so a retry will replay.
+    // shortcut: maps every constraint violation to 409; fine while idempotency_key is the only UNIQUE column.
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleConflict(DataIntegrityViolationException ex){
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "A request with this idempotency key is already being processed. Retry to get" +
+                        "its results");
     }
 
 }

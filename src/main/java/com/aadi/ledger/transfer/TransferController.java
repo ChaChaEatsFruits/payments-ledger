@@ -13,7 +13,9 @@ public class TransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Transfer createTransfer(@Valid @RequestBody TransferRequest request) {
-        return transferService.transfer(request.fromAccountId(), request.toAccountId(), request.amount());
+    public Transfer createTransfer(
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody TransferRequest request) {
+        return transferService.transfer(idempotencyKey,request.fromAccountId(), request.toAccountId(), request.amount());
     }
 }
